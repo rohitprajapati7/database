@@ -1,0 +1,190 @@
+How many ways to do table relationships?”
+
+They usually mean types of relationships between tables in relational databases.
+
+✅ There Are 3 Main Types of Table Relationships
+1️⃣ One-to-One (1:1)
+📌 Definition:
+
+One row in Table A is related to exactly one row in Table B.
+
+Example
+
+users
+
+id	name
+1	Rohit
+
+user_profiles
+
+id	user_id	bio
+10	1	Dev
+
+Here:
+
+One user → One profile
+
+One profile → One user
+
+How to Implement?
+
+Using:
+
+Foreign key
+
+UNIQUE constraint
+
+CREATE TABLE user_profiles (
+    id INT PRIMARY KEY,
+    user_id INT UNIQUE,
+    bio TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+
+🔎 Why UNIQUE?
+To ensure only one profile per user.
+
+Real-world usage:
+
+User ↔ Aadhaar
+
+User ↔ Passport
+
+Order ↔ Invoice
+
+2️⃣ One-to-Many (1:N) ⭐ (Most Common)
+📌 Definition:
+
+One row in Table A can relate to many rows in Table B.
+
+Example
+
+users
+
+id	name
+1	Rohit
+
+orders
+
+id	user_id	amount
+1	1	500
+2	1	300
+
+One user → Many orders
+One order → Only one user
+
+How to Implement?
+
+Just add foreign key in child table:
+
+CREATE TABLE orders (
+    id INT PRIMARY KEY,
+    user_id INT,
+    amount DECIMAL,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+Real-world usage:
+
+User → Orders
+
+Department → Employees
+
+Category → Products
+
+3️⃣ Many-to-Many (M:N)
+📌 Definition:
+
+Many rows in Table A relate to many rows in Table B.
+
+Example
+
+Students and Courses
+
+One student can enroll in many courses
+
+One course can have many students
+
+How to Implement?
+
+Using a junction table (bridge table).
+
+students
+| id | name |
+
+courses
+| id | name |
+
+student_courses
+| student_id | course_id |
+
+CREATE TABLE student_courses (
+    student_id INT,
+    course_id INT,
+    PRIMARY KEY (student_id, course_id),
+    FOREIGN KEY (student_id) REFERENCES students(id),
+    FOREIGN KEY (course_id) REFERENCES courses(id)
+);
+
+Real-world usage:
+
+Users ↔ Roles
+
+Products ↔ Tags
+
+Movies ↔ Actors
+
+Orders ↔ Products
+
+🎯 Summary Table
+Relationship	    Foreign Key Location	 Extra Table Needed?
+1:1	                Either table	          ❌ No
+1:N	                Many-side table	        ❌ No
+M:N	                Junction table	        ✅ Yes
+
+🔥 Advanced Interview Follow-ups
+
+After you say these 3 types, interviewer may ask:
+
+1️⃣ How to enforce one-to-one strictly?
+
+→ Use UNIQUE constraint
+
+2️⃣ Can you convert M:N into 1:N?
+
+→ Yes, using junction table (breaking into two 1:N)
+
+3️⃣ What is weak entity?
+
+→ Table dependent on another table’s PK
+
+4️⃣ What is self-referencing relationship?
+
+Example:
+
+employees
+id | name | manager_id
+
+
+Manager is also employee.
+
+🔥 Extra: Logical vs Physical Relationship
+
+Logical:
+
+1:1
+
+1:N
+
+M:N
+
+Physical Implementation:
+
+Foreign keys
+
+Unique constraints
+
+Junction tables
+
+
