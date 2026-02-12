@@ -1,0 +1,244 @@
+🔷 What Are Window Functions?
+
+A window function:
+
+Performs calculation across a set of rows related to the current row
+WITHOUT collapsing rows (unlike GROUP BY).
+
+⚠️ Important:
+
+GROUP BY reduces rows
+
+Window functions keep all rows
+
+🧠 Basic Syntax
+FUNCTION() OVER (
+    PARTITION BY column
+    ORDER BY column
+)
+
+Example Table: employees
+id	name	department	salary
+1	A	IT	10000
+2	B	IT	15000
+3	C	IT	15000
+4	D	HR	8000
+5	E	HR	9000
+
+1️⃣ ROW_NUMBER()
+
+Assigns unique sequential number to each row.
+
+Even if salary is same → numbers are different.
+
+Example: Rank employees by salary per department
+SELECT name, department, salary,
+       ROW_NUMBER() OVER (
+           PARTITION BY department
+           ORDER BY salary DESC
+       ) AS row_num
+FROM employees;
+
+Output (IT):
+name	salary	row_num
+B	15000	1
+C	15000	2
+A	10000	3
+
+👉 No ties allowed
+👉 Always unique ranking
+
+🔥 2️⃣ RANK()
+
+If two salaries are same → same rank
+But skips next number.
+
+Example:
+
+RANK() OVER (
+    PARTITION BY department
+    ORDER BY salary DESC
+)
+
+
+Output (IT):
+
+name	salary	rank
+B	15000	1
+C	15000	1
+A	10000	3
+
+⚠️ Rank 2 is skipped.
+
+🔥 3️⃣ DENSE_RANK()
+
+Same rank for ties
+But NO skipping.
+
+DENSE_RANK() OVER (
+    PARTITION BY department
+    ORDER BY salary DESC
+)
+
+
+Output:
+
+name	salary	dense_rank
+B	15000	1
+C	15000	1
+A	10000	2
+
+No gap in ranking.
+
+🔥 Difference Between Them (Interview Favorite)
+Function	Ties Allowed	Skips Rank?
+ROW_NUMBER	❌ No	❌ No
+RANK	✅ Yes	✅ Yes
+DENSE_RANK	✅ Yes	❌ No
+🔥 4️⃣ PARTITION BY
+
+It divides rows into groups.
+
+Think of it like:
+
+GROUP BY but without collapsing rows.
+
+Example Without PARTITION
+ROW_NUMBER() OVER (ORDER BY salary DESC)
+
+
+Ranking across whole table.
+
+Example With PARTITION
+ROW_NUMBER() OVER (
+    PARTITION BY department
+    ORDER BY salary DESC
+)
+
+
+Ranking per department.
+
+🔥 5️⃣ Running Total (Very Important in Analytics)
+
+Running total = cumulative sum up to current row.
+
+Example: Sales table
+
+id	date	amount
+1	2024-01-01	100
+2	2024-01-02	200
+3	2024-01-03	300
+Query:
+SELECT date,
+       amount,
+       SUM(amount) OVER (
+           ORDER BY date
+       ) AS running_total
+FROM sales;
+
+
+Output:
+
+date	amount	running_total
+Jan 1	100	100
+Jan 2	200	300
+Jan 3	300	600
+
+Used in:
+
+Revenue dashboard
+
+Wallet balance
+
+Account history
+
+🔥 6️⃣ Moving Average
+
+Average over sliding window.
+
+Example: 3-day moving average.
+
+SELECT date,
+       amount,
+       AVG(amount) OVER (
+           ORDER BY date
+           ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+       ) AS moving_avg
+FROM sales;
+
+
+Explanation:
+
+For each row:
+
+Take current row
+
+Take 2 previous rows
+
+Calculate average
+
+If data:
+
+date	amount
+1	10
+2	20
+3	30
+4	40
+
+Moving average:
+
+date	moving_avg
+1	10
+2	15
+3	20
+4	30
+🔥 Most Asked Interview Problems
+🎯 1. Find 2nd highest salary
+SELECT *
+FROM (
+    SELECT salary,
+           DENSE_RANK() OVER (ORDER BY salary DESC) rnk
+    FROM employees
+) t
+WHERE rnk = 2;
+
+🎯 2. Top 3 employees per department
+SELECT *
+FROM (
+    SELECT *,
+           ROW_NUMBER() OVER (
+               PARTITION BY department
+               ORDER BY salary DESC
+           ) AS rn
+    FROM employees
+) t
+WHERE rn <= 3;
+
+🎯 3. Remove duplicate rows
+DELETE FROM employees
+WHERE id NOT IN (
+    SELECT id FROM (
+        SELECT id,
+               ROW_NUMBER() OVER (
+                   PARTITION BY email
+                   ORDER BY id
+               ) rn
+        FROM employees
+    ) t
+    WHERE rn = 1
+);
+
+🚀 When Should You Use Window Functions?
+
+Use when:
+
+✔ Need ranking
+✔ Need Top N per group
+✔ Need running totals
+✔ Need moving averages
+✔ Need comparison with previous row (LAG, LEAD — next topic)
+
+
+Important: 
+GROUP BY → Collapse rows
+Window Function → Keep rows, add extra computation
